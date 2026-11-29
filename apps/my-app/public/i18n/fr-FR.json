@@ -41,6 +41,12 @@
   "pages": {
     "landing": {
       "title": "my-app"
+    },
+    "account_unavailable": {
+      "title": "Compte indisponible",
+      "description": "La connexion a réussi, mais votre compte ne peut pas être utilisé : il a peut-être été supprimé, ou le service est momentanément indisponible. Réessayez plus tard ou contactez un administrateur.",
+      "home": "Retour à l'accueil",
+      "login_again": "Se reconnecter"
     }
   },
   "features": {
@@ -107,7 +113,6 @@
     "user_already_deleted": "Ce compte a été supprimé",
     "user_not_found": "Utilisateur introuvable",
     "validation_failed": "Certains champs sont invalides",
-
     "validation": {
       "between": "Doit être compris entre {{from}} et {{to}}",
       "between_exclusive": "Doit être strictement compris entre {{from}} et {{to}}",

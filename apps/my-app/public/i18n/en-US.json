@@ -41,6 +41,12 @@
   "pages": {
     "landing": {
       "title": "my-app"
+    },
+    "account_unavailable": {
+      "title": "Account unavailable",
+      "description": "You signed in, but your account cannot be used: it may have been deleted, or the service is temporarily unavailable. Try again later or contact an administrator.",
+      "home": "Back to home",
+      "login_again": "Sign in again"
     }
   },
   "features": {
@@ -107,7 +113,6 @@
     "user_already_deleted": "This account has been deleted",
     "user_not_found": "User not found",
     "validation_failed": "Some fields are invalid",
-
     "validation": {
       "between": "Must be between {{from}} and {{to}}",
       "between_exclusive": "Must be strictly between {{from}} and {{to}}",

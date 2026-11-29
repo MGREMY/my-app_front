@@ -53,7 +53,7 @@ export class AuthService {
     }
   }
 
-  login(routerUrl = `${location.pathname}${location.search}`): void {
+  login(routerUrl?: string | undefined): void {
     const returnUrl =
       routerUrl !== undefined
         ? this._location.prepareExternalUrl(routerUrl)

@@ -6,7 +6,6 @@ import { provideDefaultDatePipeConfig } from '@my-app/core/config/pipe.config';
 import { provideStorageConfig } from '@my-app/core/config/storage.config';
 import { provideTranslationConfig } from '@my-app/core/config/translation.config';
 import { badResponseInterceptor } from '@my-app/core/interceptors/bad-request.interceptor';
-import { langInterceptor } from '@my-app/core/interceptors/lang.interceptor';
 
 import { AuthService } from '@/core/api/services/auth';
 
@@ -31,7 +30,7 @@ export const appConfig: ApplicationConfig = {
         headerName: 'X-XSRF-TOKEN',
         cookieName: 'XSRF-TOKEN',
       }),
-      withInterceptors([langInterceptor, badResponseInterceptor])
+      withInterceptors([badResponseInterceptor])
     ),
     provideRouter(routes, withComponentInputBinding()),
     provideNgIconsConfig({
