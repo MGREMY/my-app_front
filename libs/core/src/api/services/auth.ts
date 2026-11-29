@@ -1,5 +1,6 @@
 import { ROLES } from '@/core/constants/role';
 
+import { Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { catchError, map, Observable, of, tap } from 'rxjs';
@@ -17,6 +18,8 @@ export type BffUser = {
 })
 export class AuthService {
   private readonly _http = inject(HttpClient);
+  private readonly _location = inject(Location);
+
   private readonly _user = signal<BffUser | undefined>(undefined);
 
   readonly user = this._user.asReadonly();
@@ -50,7 +53,12 @@ export class AuthService {
     }
   }
 
-  login(returnUrl = `${location.pathname}${location.search}`): void {
+  login(routerUrl = `${location.pathname}${location.search}`): void {
+    const returnUrl =
+      routerUrl !== undefined
+        ? this._location.prepareExternalUrl(routerUrl)
+        : `${location.pathname}${location.search}`;
+
     location.href = `/bff/login?returnUrl=${encodeURIComponent(returnUrl)}`;
   }
 
