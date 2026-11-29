@@ -2,11 +2,9 @@ import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { provideApplicationThemeConfig } from './core/config/app-theme.config';
 import { provideApplicationConfig } from '@my-app/core/config/app.config';
-import { provideAuthConfig } from '@my-app/core/config/auth.config';
 import { provideDefaultDatePipeConfig } from '@my-app/core/config/pipe.config';
 import { provideStorageConfig } from '@my-app/core/config/storage.config';
 import { provideTranslationConfig } from '@my-app/core/config/translation.config';
-import { authInterceptor } from '@my-app/core/interceptors/auth.interceptor';
 import { badResponseInterceptor } from '@my-app/core/interceptors/bad-request.interceptor';
 import { langInterceptor } from '@my-app/core/interceptors/lang.interceptor';
 
@@ -33,7 +31,7 @@ export const appConfig: ApplicationConfig = {
         headerName: 'X-XSRF-TOKEN',
         cookieName: 'XSRF-TOKEN',
       }),
-      withInterceptors([authInterceptor, langInterceptor, badResponseInterceptor])
+      withInterceptors([langInterceptor, badResponseInterceptor])
     ),
     provideRouter(routes, withComponentInputBinding()),
     provideNgIconsConfig({
@@ -48,7 +46,6 @@ export const appConfig: ApplicationConfig = {
     provideApplicationConfig(),
     provideStorageConfig(),
     provideTranslationConfig(), // Internationalization
-    provideAuthConfig(),
     provideAppInitializer(() => inject(AuthService).init()),
   ],
 };

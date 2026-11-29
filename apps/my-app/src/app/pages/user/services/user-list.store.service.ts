@@ -1,7 +1,6 @@
 import MINIMAL_USER_RESPONSE_TABLE_FILTER_OPTION from '@my-app/core/constants/table-filter-option/minimal-user-response.table-filter-option';
 import { AppValidationDialog } from '@my-app/shared/dialog/validation.dialog';
 
-import { AdditionalFlagsRequest } from '@/core/api/models/additional-flags';
 import { MinimalUserResponse } from '@/core/api/models/user';
 import { AuthService } from '@/core/api/services/auth';
 import { UserService } from '@/core/api/services/user';
@@ -10,7 +9,7 @@ import { paginationContainer } from '@/shared/pagination-container';
 import { APP_TRANSLATION_SERVICE } from '@mgremy/core';
 import { NgpDialogManager } from 'ng-primitives/dialog';
 
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 
 @Injectable()
 export class UserListStoreService {
@@ -21,17 +20,12 @@ export class UserListStoreService {
 
   public readonly userFilterOption = MINIMAL_USER_RESPONSE_TABLE_FILTER_OPTION;
 
-  public readonly canDelete = signal(this._authService.isAdmin());
-  public readonly canApplyAdditionalFlags = signal(this._authService.isAdmin());
-  public readonly additionalFlags = signal<AdditionalFlagsRequest>({
-    includeDeletedItems: false,
-  });
+  public readonly canDelete = computed(() => this._authService.isAdmin());
 
   public readonly usersResource = paginationContainer<MinimalUserResponse>({
     stream: ({ params }) =>
       this._userService.getUsers({
         pagination: params,
-        additionalFlags: this.additionalFlags(),
       }),
   });
 

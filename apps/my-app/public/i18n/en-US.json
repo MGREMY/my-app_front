@@ -23,12 +23,14 @@
       "false": "false",
       "0": "false"
     },
+    "error_name": "name",
+    "error_message": "message",
     "error": {
-      "error": "error",
-      "name": "name",
-      "message": "message",
-      "unhautorized": "Unhautorized",
-      "no_connection": "No connection"
+      "error": "An error occurred",
+      "forbidden": "You don't have the required permissions",
+      "no_connection": "No connection",
+      "service_unavailable": "Service temporarily unavailable",
+      "session_expired": "Your session has expired"
     }
   },
   "tooltip": {
@@ -94,15 +96,33 @@
     }
   },
   "models": {
-    "id_token": {
+    "bff_user": {
       "name": "name",
-      "given_name": "given name",
-      "family_name": "family name",
       "email": "email",
-      "preferred_username": "preferred username",
-      "email_verified": "email verified",
-      "sub": "id",
-      "iss": "issuer"
+      "sub": "id"
+    }
+  },
+  "errors": {
+    "invalid_pagination_request": "Invalid pagination request",
+    "user_already_deleted": "This account has been deleted",
+    "user_not_found": "User not found",
+    "validation_failed": "Some fields are invalid",
+
+    "validation": {
+      "between": "Must be between {{from}} and {{to}}",
+      "between_exclusive": "Must be strictly between {{from}} and {{to}}",
+      "greater_than": "Must be greater than {{comparisonValue}}",
+      "greater_than_or_equal": "Must be greater than or equal to {{comparisonValue}}",
+      "invalid": "Invalid value",
+      "invalid_email": "Invalid email address",
+      "invalid_format": "Invalid format",
+      "invalid_value": "Value not allowed",
+      "length": "Must be between {{minLength}} and {{maxLength}} characters",
+      "less_than": "Must be less than {{comparisonValue}}",
+      "less_than_or_equal": "Must be less than or equal to {{comparisonValue}}",
+      "max_length": "{{maxLength}} characters maximum",
+      "min_length": "{{minLength}} characters minimum",
+      "required": "Required"
     }
   }
 }

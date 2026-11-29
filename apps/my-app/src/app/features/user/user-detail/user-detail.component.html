@@ -10,7 +10,7 @@
   </p>
   <div class="flex flex-row items-center gap-2">
     <img
-      src="/icons/avatar.svg"
+      src="icons/avatar.svg"
       fetchpriority="high"
       class="size-24 rounded-full object-cover"
       alt="#"
@@ -29,25 +29,10 @@
         </span>
         {{ user().createdAtUtc | localizedDate: 'medium' }}
       </p>
-      <p class="flex items-center gap-1">
-        <span class="text-secondary font-semibold">
-          {{ 'object.user_response.isDeleted' | translate | titlecase }} :
-        </span>
-        <span
-          mgnpCheckbox
-          [mgnpCheckboxChecked]="user().isDeleted"
-          disabled>
-          @if (user().isDeleted) {
-            <ng-icon
-              name="heroCheckMini"
-              aria-hidden="true" />
-          }
-        </span>
-      </p>
     </div>
   </div>
   @if (isCurrentUser()) {
-    @let idToken = _authService.getIdToken();
+    @let user = _authService.user()!;
 
     <div
       mgnpAccordion
@@ -68,64 +53,21 @@
           <div class="grid gap-3 p-2 @md:grid-cols-2 @lg:grid-cols-3">
             <p class="col-span-full text-sm">
               <span class="text-secondary font-semibold">
-                {{ 'models.id_token.sub' | translate | titlecase }} :
+                {{ 'models.bff_user.sub' | translate | titlecase }} :
               </span>
-              {{ idToken.sub }}
-            </p>
-            <p class="col-span-full text-sm">
-              <span class="text-secondary font-semibold">
-                {{ 'models.id_token.iss' | translate | titlecase }} :
-              </span>
-              {{ idToken.iss }}
+              {{ user.sub }}
             </p>
             <p>
               <span class="text-secondary font-semibold">
-                {{ 'models.id_token.name' | translate | titlecase }} :
+                {{ 'models.bff_user.name' | translate | titlecase }} :
               </span>
-              {{ idToken.name }}
+              {{ user.name }}
             </p>
             <p>
               <span class="text-secondary font-semibold">
-                {{ 'models.id_token.given_name' | translate | titlecase }} :
+                {{ 'models.bff_user.email' | translate | titlecase }} :
               </span>
-              {{ idToken.given_name }}
-            </p>
-            <p>
-              <span class="text-secondary font-semibold">
-                {{ 'models.id_token.family_name' | translate | titlecase }} :
-              </span>
-              {{ idToken.family_name }}
-            </p>
-            <p>
-              <span class="text-secondary font-semibold">
-                {{ 'models.id_token.preferred_username' | translate | titlecase }} :
-              </span>
-              {{ idToken.preferred_username }}
-            </p>
-            <p>
-              <span class="text-secondary font-semibold">
-                {{ 'models.id_token.email' | translate | titlecase }} :
-              </span>
-              {{ idToken.email }}
-            </p>
-            <p class="flex items-center gap-1">
-              <span class="text-secondary font-semibold">
-                {{ 'models.id_token.email_verified' | translate | titlecase }} :
-              </span>
-              <span
-                mgnpCheckbox
-                [mgnpCheckboxChecked]="idToken.email_verified"
-                disabled>
-                @if (idToken.email_verified) {
-                  <ng-icon
-                    name="heroCheckMini"
-                    aria-hidden="true" />
-                } @else if (idToken.email_verified === undefined) {
-                  <ng-icon
-                    name="heroMinusMini"
-                    aria-hidden="true" />
-                }
-              </span>
+              {{ user.email }}
             </p>
           </div>
         </div>

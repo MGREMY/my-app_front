@@ -1,4 +1,3 @@
-import { AdditionalFlagsRequest } from '../models/additional-flags';
 import { PaginationRequest, PaginationResponse, ZPaginationResponse } from '../models/pagination';
 import {
   MinimalUserResponse,
@@ -7,12 +6,6 @@ import {
   ZUserResponse,
 } from '../models/user';
 import { zParse } from '../zod';
-
-import {
-  toURLSearchParams,
-  withAdditionalFlags,
-  withPagination,
-} from '@/core/to-url-search-params';
 
 import { APP_CONFIG_SERVICE } from '@mgremy/core';
 
@@ -25,19 +18,13 @@ import { Observable } from 'rxjs';
 })
 export class UserService {
   private readonly _http = inject(HttpClient);
-  private readonly _prefix = `${inject(APP_CONFIG_SERVICE).apiUrl}/v1/users`;
+  private readonly _prefix = `${inject(APP_CONFIG_SERVICE).apiUrl}/users`;
 
   getUsers(request: {
     pagination: PaginationRequest<MinimalUserResponse>;
-    additionalFlags: AdditionalFlagsRequest;
   }): Observable<PaginationResponse<MinimalUserResponse>> {
-    const query = toURLSearchParams(
-      withPagination(request.pagination),
-      withAdditionalFlags(request.additionalFlags)
-    );
-
     return this._http
-      .get(`${this._prefix}?${query}`)
+      .request('QUERY', `${this._prefix}`, { body: request.pagination })
       .pipe(zParse(ZPaginationResponse(ZMinimalUserResponse)));
   }
 

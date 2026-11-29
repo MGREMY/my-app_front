@@ -1,25 +1,12 @@
 @let userResource = _service.usersResource;
 
-@if (_service.canApplyAdditionalFlags()) {
-  <div class="mb-4 flex flex-row gap-2">
-    <button
-      mgnpSwitch
-      [(mgnpSwitchChecked)]="_service.additionalFlags().includeDeletedItems"
-      [disabled]="userResource.resource.isLoading()"
-      (click)="userResource.resource.reload()">
-      <span mgnpSwitchThumb></span>
-    </button>
-    <span>{{ 'misc.deleted_items' | translate }}</span>
-  </div>
-}
-
 <app-table
   #userTable
   [resourceRef]="userResource.resource"
   [header]="tableHeader"
   [body]="tableBody"
   [filterOption]="_service.userFilterOption"
-  [(filters)]="userResource.filterRequest"
+  [(filters)]="userResource.filterRequests"
   [(pageNumber)]="userResource.pageNumber"
   [(pageSize)]="userResource.pageSize">
   <ng-template #tableHeader>
@@ -92,51 +79,46 @@
     let-record>
     <tr
       mgnpTableBody
-      [ngClass]="{
-        'hover:bg-ui-hover': !record.isDeleted,
-        'bg-danger/25 hover:bg-danger-hover/25': record.isDeleted,
-      }">
+      class="hover:bg-ui-hover">
       <td class="font-medium">{{ record.id }}</td>
       <td>{{ record.createdAtUtc | localizedDate }}</td>
       <td>{{ record.userName }}</td>
       <td>{{ record.email }}</td>
       <td>
-        @if (!record.isDeleted) {
-          <button
-            mgnpButton
-            [mgnpMenuTrigger]="userActionsDropdown">
-            <span class="sr-only">Actions menu toggle</span>
-            <ng-icon name="heroEllipsisVertical" />
-          </button>
-          <ng-template #userActionsDropdown>
-            <div mgnpMenu>
-              <button
-                mgnpMenuItem
-                class="flex items-center gap-1"
-                (click)="openUserDetail(record.id)">
-                <ng-icon name="heroEye" />
-                {{ 'misc.show' | translate }}
-              </button>
-              <button
-                mgnpMenuItem
-                color="failure"
-                (click)="_service.deleteUser(record.id)"
-                [mgnpMenuItemDisabled]="!_service.canDelete()"
-                [mgnpTooltipTrigger]="needAdminTooltip"
-                [mgnpTooltipTriggerDisabled]="_service.canDelete()"
-                class="flex items-center gap-1">
-                <ng-icon name="heroTrash" />
-                {{ 'misc.delete' | translate }}
-              </button>
-              <ng-template #needAdminTooltip>
-                <div mgnpTooltip>
-                  {{ 'tooltip.need_role.admin' | translate }}
-                  <div mgnpTooltipArrow></div>
-                </div>
-              </ng-template>
-            </div>
-          </ng-template>
-        }
+        <button
+          mgnpButton
+          [mgnpMenuTrigger]="userActionsDropdown">
+          <span class="sr-only">Actions menu toggle</span>
+          <ng-icon name="heroEllipsisVertical" />
+        </button>
+        <ng-template #userActionsDropdown>
+          <div mgnpMenu>
+            <button
+              mgnpMenuItem
+              class="flex items-center gap-1"
+              (click)="openUserDetail(record.id)">
+              <ng-icon name="heroEye" />
+              {{ 'misc.show' | translate }}
+            </button>
+            <button
+              mgnpMenuItem
+              color="failure"
+              (click)="_service.deleteUser(record.id)"
+              [mgnpMenuItemDisabled]="!_service.canDelete()"
+              [mgnpTooltipTrigger]="needAdminTooltip"
+              [mgnpTooltipTriggerDisabled]="_service.canDelete()"
+              class="flex items-center gap-1">
+              <ng-icon name="heroTrash" />
+              {{ 'misc.delete' | translate }}
+            </button>
+            <ng-template #needAdminTooltip>
+              <div mgnpTooltip>
+                {{ 'tooltip.need_role.admin' | translate }}
+                <div mgnpTooltipArrow></div>
+              </div>
+            </ng-template>
+          </div>
+        </ng-template>
       </td>
     </tr>
   </ng-template>
@@ -149,7 +131,9 @@
     mgnpDialogOverlay
     mode="drawer"
     drawerPosition="end">
-    <div mgnpDialog class="w-full">
+    <div
+      mgnpDialog
+      class="w-full">
       <app-user-detail-page [id]="ctx.data.id" />
     </div>
   </div>

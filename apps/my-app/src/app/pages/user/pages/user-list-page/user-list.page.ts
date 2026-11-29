@@ -9,7 +9,6 @@ import { MgnpTableBody, MgnpTableHeader } from '@mgremy/ng-primitives-extended/t
 import { MgnpButton } from '@mgremy/ng-primitives/button';
 import { MgnpDialog, MgnpDialogOverlay } from '@mgremy/ng-primitives/dialog';
 import { MgnpMenu, MgnpMenuItem, MgnpMenuTrigger } from '@mgremy/ng-primitives/menu';
-import { MgnpSwitch, MgnpSwitchThumb } from '@mgremy/ng-primitives/switch';
 import { MgnpTooltip, MgnpTooltipArrow, MgnpTooltipTrigger } from '@mgremy/ng-primitives/tooltip';
 import { NgpDialogContext, NgpDialogManager } from 'ng-primitives/dialog';
 
@@ -23,7 +22,6 @@ import {
 } from '@ng-icons/heroicons/outline';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { NgClass } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -51,10 +49,7 @@ import {
     MgnpTooltipArrow,
     MgnpDialog,
     MgnpDialogOverlay,
-    MgnpSwitch,
-    MgnpSwitchThumb,
     NgIcon,
-    NgClass,
     TranslatePipe,
     LocalizedDatePipe,
   ],

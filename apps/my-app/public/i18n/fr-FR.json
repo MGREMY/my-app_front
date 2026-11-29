@@ -23,12 +23,14 @@
       "false": "faux",
       "0": "faux"
     },
+    "error_name": "nom",
+    "error_message": "message",
     "error": {
-      "error": "erreur",
-      "name": "nom",
-      "message": "message",
-      "unhautorized": "Non autorisé",
-      "no_connection": "Aucune connexion"
+      "error": "Une erreur est survenue",
+      "forbidden": "Vous n'avez pas les droits nécessaires",
+      "no_connection": "Aucune connexion",
+      "service_unavailable": "Service temporairement indisponible",
+      "session_expired": "Votre session a expiré"
     }
   },
   "tooltip": {
@@ -94,15 +96,33 @@
     }
   },
   "models": {
-    "id_token": {
+    "bff_user": {
       "name": "nom",
-      "given_name": "prénom",
-      "family_name": "nom de famille",
       "email": "email",
-      "preferred_username": "nom d'utilisateur préféré",
-      "email_verified": "email vérifié",
-      "sub": "identifiant",
-      "iss": "émetteur"
+      "sub": "identifiant"
+    }
+  },
+  "errors": {
+    "invalid_pagination_request": "Requête de pagination invalide",
+    "user_already_deleted": "Ce compte a été supprimé",
+    "user_not_found": "Utilisateur introuvable",
+    "validation_failed": "Certains champs sont invalides",
+
+    "validation": {
+      "between": "Doit être compris entre {{from}} et {{to}}",
+      "between_exclusive": "Doit être strictement compris entre {{from}} et {{to}}",
+      "greater_than": "Doit être supérieur à {{comparisonValue}}",
+      "greater_than_or_equal": "Doit être supérieur ou égal à {{comparisonValue}}",
+      "invalid": "Valeur invalide",
+      "invalid_email": "Adresse email invalide",
+      "invalid_format": "Format invalide",
+      "invalid_value": "Valeur non autorisée",
+      "length": "Doit contenir entre {{minLength}} et {{maxLength}} caractères",
+      "less_than": "Doit être inférieur à {{comparisonValue}}",
+      "less_than_or_equal": "Doit être inférieur ou égal à {{comparisonValue}}",
+      "max_length": "{{maxLength}} caractères maximum",
+      "min_length": "{{minLength}} caractères minimum",
+      "required": "Obligatoire"
     }
   }
 }

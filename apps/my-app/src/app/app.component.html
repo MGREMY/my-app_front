@@ -17,7 +17,7 @@
           <li>
             <a
               appNavbarItem
-              [routerLink]="['/', 'app']"
+              [routerLink]="['/', 'dashboard']"
               routerLinkActive="page"
               [routerLinkActiveOptions]="{ exact: true }"
               ariaCurrentWhenActive="page">
@@ -54,7 +54,7 @@
       @if (_authService.isAuthenticated()) {
         <img
           [mgnpMenuTrigger]="loggedInUserDropdown"
-          [src]="_authService.getIdToken()['picture'] ?? '/icons/avatar.svg'"
+          [src]="'icons/avatar.svg'"
           fetchpriority="high"
           class="ml-5 size-10 rounded-full object-cover hover:cursor-pointer"
           width="480"
@@ -66,13 +66,8 @@
             mgnpMenu
             class="z-100">
             <span class="border-ui border-b px-4 py-2">
-              {{ _authService.getIdToken().email }}
+              {{ _authService.user()!.email }}
             </span>
-            <button
-              mgnpMenuItem
-              (click)="_authService.openAccountPage()">
-              <span>{{ 'misc.profile' | translate | titlecase }}</span>
-            </button>
             <button
               mgnpMenuItem
               (click)="_authService.logout()">

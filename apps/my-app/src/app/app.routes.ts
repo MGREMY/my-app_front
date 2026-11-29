@@ -9,7 +9,7 @@ export const routes: Routes = [
     loadChildren: () => import('./pages/landing/landing.routes'),
   },
   {
-    path: 'app',
+    path: 'dashboard',
     canActivate: [authGuard],
     loadChildren: () => import('./pages/pages.routes'),
   },

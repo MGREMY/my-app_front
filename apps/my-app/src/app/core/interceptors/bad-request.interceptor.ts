@@ -1,16 +1,22 @@
 // This interceptor handles HTTP errors
 
-import { ZErrorResponse } from '@/core/api/models/error';
+import { ZProblemResponse } from '@/core/api/models/error';
+import { AuthService } from '@/core/api/services/auth';
 
 import { MgnpToast } from '@mgremy/ng-primitives/toast';
 import { injectToastContext, NgpToastManager } from 'ng-primitives/toast';
 
 import { TranslateService } from '@ngx-translate/core';
 
-import { KeyValuePipe } from '@angular/common';
-import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpRequest } from '@angular/common/http';
+import {
+  HttpContextToken,
+  HttpErrorResponse,
+  HttpEvent,
+  HttpHandlerFn,
+  HttpRequest,
+} from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { catchError, Observable, throwError } from 'rxjs';
+import { catchError, Observable, switchMap, throwError } from 'rxjs';
 
 // Custom error for no network connection
 class HttpNoNetworkConnectionError extends Error {
@@ -18,6 +24,8 @@ class HttpNoNetworkConnectionError extends Error {
     super('No network connection');
   }
 }
+
+const CSRF_RETRIED = new HttpContextToken<boolean>(() => false);
 
 // Main interceptor function
 export function badResponseInterceptor(
@@ -27,6 +35,13 @@ export function badResponseInterceptor(
   // Pass the request to the next handler and catch errors
   const ngpToastManager = inject(NgpToastManager);
   const translateService = inject(TranslateService);
+  const authService = inject(AuthService);
+
+  const translate = (key: string, params?: Record<string, unknown> | undefined): string => {
+    const translated = translateService.instant(key, params);
+    // ngx-translate returns the key itself when it has no translation (code unknown to the front)
+    return translated === key ? translateService.instant('misc.error.error') : translated;
+  };
 
   return next(req).pipe(
     catchError((error) => {
@@ -35,7 +50,7 @@ export function badResponseInterceptor(
         if (error.status === 0 || error.error instanceof ProgressEvent) {
           ngpToastManager.show(ErrorToastComponent, {
             context: {
-              title: translateService.instant('misc.error.no_connection'),
+              title: translate('misc.error.no_connection'),
               description: req.url,
             } satisfies ErrorToastContext,
           });
@@ -43,30 +58,74 @@ export function badResponseInterceptor(
           throw new HttpNoNetworkConnectionError();
         }
 
-        if (error.status === 401 || error.status === 403) {
-          ngpToastManager.show(ErrorToastComponent, {
-            context: {
-              title: translateService.instant('misc.error.unhautorized'),
-            } satisfies ErrorToastContext,
-          });
+        if (error.status === 401) {
+          if (req.url !== '/bff/user') {
+            ngpToastManager.show(ErrorToastComponent, {
+              context: {
+                title: translate('misc.error.session_expired'),
+              } satisfies ErrorToastContext,
+            });
 
-          console.warn("You don't have access to this resource");
+            authService.clear();
+            authService.login();
+          }
 
-          return throwError(() => error.error);
+          return throwError(() => error);
         }
 
-        const parsedError = ZErrorResponse.safeParse(error.error);
+        if (error.status === 403) {
+          if (
+            !req.context.get(CSRF_RETRIED) &&
+            ZProblemResponse.safeParse(error.error).data?.code === 'csrf_token_invalid'
+          ) {
+            return authService.init().pipe(
+              switchMap(() =>
+                next(
+                  req.clone({
+                    context: req.context.set(CSRF_RETRIED, true),
+                  })
+                )
+              )
+            );
+          }
 
-        if (parsedError.success) {
-          // TODO: Handle with notification
           ngpToastManager.show(ErrorToastComponent, {
             context: {
-              title: parsedError.data.message,
-              errors: parsedError.data.errors,
+              title: translate('misc.error.forbidden'),
             } satisfies ErrorToastContext,
           });
 
-          return throwError(() => error.error);
+          return throwError(() => error);
+        }
+
+        if (error.status === 502) {
+          ngpToastManager.show(ErrorToastComponent, {
+            context: {
+              title: translate('misc.error.service_unavailable'),
+            } satisfies ErrorToastContext,
+          });
+
+          console.warn('Service unavailable');
+
+          return throwError(() => error);
+        } else if (error.status >= 500) {
+          ngpToastManager.show(ErrorToastComponent, {
+            context: { title: translate('misc.error.error') } satisfies ErrorToastContext,
+          });
+        }
+
+        const problem = ZProblemResponse.safeParse(error.error);
+
+        if (problem.success && problem.data.code) {
+          ngpToastManager.show(ErrorToastComponent, {
+            context: {
+              title: translate(`errors.${problem.data.code}`, problem.data.params),
+              errors: problem.data.errors?.map((e) => ({
+                field: e.pointer.split('/').at(-1) ?? e.pointer,
+                message: translate(`errors.validation.${e.code}`, e.params),
+              })),
+            } satisfies ErrorToastContext,
+          });
         }
       }
 
@@ -78,24 +137,23 @@ export function badResponseInterceptor(
 type ErrorToastContext = {
   title: string;
   description?: string | undefined;
-  errors?: Record<string, string[]> | undefined;
+  errors?: { field: string; message: string }[] | undefined;
 };
 
 @Component({
-  imports: [KeyValuePipe],
+  imports: [],
   template: `
     <div class="flex flex-col gap-1">
       <p class="text-danger text-lg font-semibold transition-colors">{{ context.title }}</p>
       @if (context.description) {
         <p class="text-danger transition-colors">{{ context.description }}</p>
       }
-      @if (context.errors) {
+      @if (context.errors?.length) {
         <ul>
-          @for (errors of context.errors | keyvalue; track $index) {
-            <li class="text-danger ml-2">{{ errors.key }}</li>
-            @for (error of errors.value; track $index) {
-              <p class="text-danger-disabled ml-4">- {{ error }}</p>
-            }
+          @for (error of context.errors; track $index) {
+            <li class="text-danger ml-2">
+              <span class="font-semibold">{{ error.field }}</span> : {{ error.message }}
+            </li>
           }
         </ul>
       }

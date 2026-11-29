@@ -8,9 +8,8 @@ import {
   MgnpAccordionItem,
   MgnpAccordionTrigger,
 } from '@mgremy/ng-primitives/accordion';
-import { MgnpCheckbox } from '@mgremy/ng-primitives/checkbox';
 
-import { NgIcon, provideIcons } from '@ng-icons/core';
+import { provideIcons } from '@ng-icons/core';
 import { heroCheckMini, heroMinusMini } from '@ng-icons/heroicons/mini';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -27,12 +26,10 @@ import {
 @Component({
   selector: 'app-user-detail',
   imports: [
-    MgnpCheckbox,
     MgnpAccordion,
     MgnpAccordionTrigger,
     MgnpAccordionItem,
     MgnpAccordionContent,
-    NgIcon,
     LocalizedDatePipe,
     TranslatePipe,
     TitleCasePipe,

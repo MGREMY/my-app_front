@@ -35,7 +35,7 @@ export type PaginationRequest<T> = {
   pageNumber: number;
   pageSize: number;
   sortRequests?: SortRequest<T>[] | undefined;
-  filterRequest?: FilterRequest<T>[] | undefined;
+  filterRequests?: FilterRequest<T>[] | undefined;
 };
 
 export type PaginationResponse<T> = {

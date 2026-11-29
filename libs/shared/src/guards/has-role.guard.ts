@@ -35,24 +35,5 @@ export const hasRoleGuard: CanActivateFn = (route: ActivatedRouteSnapshot) => {
 
   const authService = inject(AuthService);
 
-  if (authService.isAuthenticated()) {
-    const accessToken = authService.getDecodedAccessToken();
-
-    if (accessToken !== undefined) {
-      const accessTokenRoles = accessToken.roles;
-
-      if (accessTokenRoles != undefined) {
-        const matchedRoles = accessTokenRoles.filter((x) => roles.includes(x));
-
-        switch (mode) {
-          case 'all':
-            return matchedRoles.length === roles.length;
-          case 'any':
-            return matchedRoles.length > 0;
-        }
-      }
-    }
-  }
-
-  return false;
+  return authService.hasRoles(roles, mode);
 };

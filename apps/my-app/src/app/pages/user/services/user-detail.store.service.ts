@@ -17,8 +17,10 @@ export class UserDetailStoreService {
   });
 
   public readonly isCurrentUser = computed(() => {
-    if (!this.userResource.hasValue()) return false;
+    const userResource = this.userResource;
 
-    return this._authService.getIdToken().email === this.userResource.value()?.email;
+    if (!userResource.hasValue()) return false;
+
+    return this._authService.user()?.email === userResource.value().email;
   });
 }

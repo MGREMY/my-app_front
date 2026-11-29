@@ -1,151 +1,65 @@
-import { ZErrorResponse } from '../models/error';
-import { MiscService } from './misc';
-
-import { APP_AUTH_CONFIG } from '@/core/app-auth-config.service';
 import { ROLES } from '@/core/constants/role';
-import { AccessToken } from '@/core/models/access-token';
-import { IdToken } from '@/core/models/id-token';
-
-import { APP_CONFIG_SERVICE, APP_STORAGE_SERVICE } from '@mgremy/core';
 
 import { HttpClient } from '@angular/common/http';
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { OAuthService } from 'angular-oauth2-oidc';
-import { jwtDecode } from 'jwt-decode';
-import { catchError, EMPTY, filter, from, map, Observable, tap } from 'rxjs';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { catchError, map, Observable, of, tap } from 'rxjs';
+
+export type BffUser = {
+  sub: string;
+  name?: string | undefined;
+  email?: string | undefined;
+  roles: string[] | undefined;
+  logoutUrl: string;
+};
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
   private readonly _http = inject(HttpClient);
-  private readonly _authService = inject(OAuthService);
-  private readonly _miscService = inject(MiscService);
-  private readonly _storageService = inject(APP_STORAGE_SERVICE);
+  private readonly _user = signal<BffUser | undefined>(undefined);
 
-  private readonly _storageKeys = {
-    sync: 'auth.sync',
-  };
-  private readonly _prefix = `${inject(APP_CONFIG_SERVICE).apiUrl}/v1/auth`;
-
-  private readonly _isAuthenticated = signal(this._authService.hasValidAccessToken());
-  public readonly isAuthenticated = this._isAuthenticated.asReadonly();
-
-  public readonly isAdmin = computed(
-    () => this._isAuthenticated() === true && this.hasRoles(ROLES.ADMIN)
-  );
-
-  constructor() {
-    this._authService.configure(inject(APP_AUTH_CONFIG));
-    this._authService.setupAutomaticSilentRefresh();
-
-    this._authService.events
-      .pipe(
-        takeUntilDestroyed(),
-        filter((event) => event.type == 'token_received'),
-        tap(() => this._isAuthenticated.set(true))
-      )
-      .subscribe();
-
-    this._authService.events
-      .pipe(
-        takeUntilDestroyed(),
-        filter((event) => event.type == 'logout' || event.type == 'token_expires'),
-        tap(() => this._isAuthenticated.set(false))
-      )
-      .subscribe();
-
-    effect(() => {
-      const isAuthenticated = this._isAuthenticated();
-
-      if (isAuthenticated) {
-        this.syncUser().subscribe();
-        this._miscService.antiForgeryToken().subscribe();
-      } else {
-        this._storageService.removeItem(this._storageKeys.sync);
-      }
-    });
-  }
+  readonly user = this._user.asReadonly();
+  readonly isAuthenticated = computed(() => this._user() !== undefined);
+  readonly isAdmin = computed(() => this.hasRoles(ROLES.ADMIN));
 
   init(): Observable<void> {
-    return from(this._authService.loadDiscoveryDocumentAndTryLogin()).pipe(map(() => void 0));
-  }
-
-  getIdToken(): IdToken {
-    return this._authService.getIdentityClaims() as IdToken;
-  }
-
-  getAccessToken(): string {
-    return this._authService.getAccessToken();
-  }
-
-  getDecodedAccessToken(): AccessToken | undefined {
-    const accessToken = this.getAccessToken();
-
-    try {
-      return jwtDecode<AccessToken>(accessToken);
-    } catch (error) {
-      console.warn(error);
-      return undefined;
-    }
+    return this._http.get<BffUser>('/bff/user').pipe(
+      tap((user) => this._user.set(user)),
+      catchError(() => {
+        this._user.set(undefined);
+        return of(undefined);
+      }),
+      map(() => void 0)
+    );
   }
 
   hasRoles(roles: string): boolean;
   hasRoles(roles: string[], mode: 'any' | 'all'): boolean;
   hasRoles(roles: string | string[], mode: 'any' | 'all' = 'any'): boolean {
-    if (this._isAuthenticated() === false) return false;
-
-    const accessToken = this.getDecodedAccessToken();
-
-    if (accessToken?.roles == undefined) return false;
+    const userRoles = this._user()?.roles ?? [];
 
     if (Array.isArray(roles)) {
       if (mode === 'any') {
-        return accessToken.roles.some((role) => roles.includes(role));
+        return userRoles.some((role) => roles.includes(role));
       } else {
-        return accessToken.roles.filter((role) => roles.includes(role)).length === roles.length;
+        return userRoles.filter((role) => roles.includes(role)).length === roles.length;
       }
     } else {
-      return accessToken.roles.includes(roles);
+      return userRoles.includes(roles);
     }
   }
 
-  login(): void {
-    return this._authService.initLoginFlow();
+  login(returnUrl = `${location.pathname}${location.search}`): void {
+    location.href = `/bff/login?returnUrl=${encodeURIComponent(returnUrl)}`;
   }
 
   logout(): void {
-    return this._authService.logOut();
+    const user = this._user();
+    if (user) location.href = user.logoutUrl;
   }
 
-  syncUser(): Observable<void> {
-    const isSync = this._storageService.getItem(this._storageKeys.sync);
-
-    if (isSync === undefined || isSync !== 'true') {
-      return this._http.post<void>(`${this._prefix}/sync-user`, {}).pipe(
-        tap(() => this._storageService.setItem(this._storageKeys.sync, 'true')),
-        catchError((error: unknown) => {
-          const zodParsedResult = ZErrorResponse.safeParse(error);
-
-          if (zodParsedResult.success) {
-            const parsedError = zodParsedResult.data;
-            if (parsedError.statusCode === 403) {
-              this.logout();
-            }
-          }
-
-          return EMPTY;
-        })
-      );
-    }
-
-    return EMPTY;
-  }
-
-  openAccountPage(): void {
-    if (this._isAuthenticated() === true) {
-      window.open(`${this._authService.issuer}/account`, '_blank');
-    }
+  clear(): void {
+    this._user.set(undefined);
   }
 }
