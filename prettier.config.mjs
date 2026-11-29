@@ -30,6 +30,8 @@ const config = {
     '<BUILTIN_MODULES>',
   ],
   importOrderParserPlugins: ['typescript', 'decorators-legacy'],
+  // Tailwind 4: the entry stylesheet lets the plugin know the theme (custom utilities, colors) to sort classes
+  tailwindStylesheet: './apps/my-app/src/styles/styles.css',
   plugins: [
     'prettier-plugin-packagejson',
     '@ianvs/prettier-plugin-sort-imports',

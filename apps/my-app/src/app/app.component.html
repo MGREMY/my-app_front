@@ -4,13 +4,13 @@
       <a
         class="flex cursor-pointer space-x-3"
         [routerLink]="['/']">
-        <span class="sr-only">Brand</span>
-        <span class="text-2xl font-semibold whitespace-nowrap">my-app</span>
+        <span class="text-2xl font-semibold whitespace-nowrap">{{ 'app.name' | translate }}</span>
       </a>
     </div>
 
     <div
       appNavbarContent
+      id="app-navbar-content"
       #navbarContent="appNavbarContent">
       <ul>
         @if (_authService.isAuthenticated()) {
@@ -28,45 +28,65 @@
       </ul>
     </div>
 
-    <div class="my-auto flex flex-row items-center justify-start">
-      <ng-icon
-        [mgnpMenuTrigger]="langDropdown"
-        [name]="_currentLanguageIcon()"
-        class="hover:cursor-pointer" />
+    <div class="my-auto flex flex-row items-center justify-start gap-5">
+      <button
+        type="button"
+        class="flex cursor-pointer items-center"
+        [attr.aria-label]="'nav.toggle_theme' | translate"
+        (click)="_themeService.toggle()">
+        <ng-icon
+          [name]="_themeService.theme() === 'dark' ? 'heroSun' : 'heroMoon'"
+          size="20px"
+          aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        class="flex cursor-pointer items-center"
+        [attr.aria-label]="'nav.change_language' | translate"
+        [mgnpMenuTrigger]="langDropdown">
+        <ng-icon
+          [name]="_currentLanguage()?.icon ?? ''"
+          aria-hidden="true" />
+      </button>
       <ng-template #langDropdown>
         <div
-          ngpMenu
           mgnpMenu
           class="z-100">
           @for (lang of _availableLanguages; track lang.code) {
             <button
-              ngpMenuItem
               mgnpMenuItem
               (click)="onSetLang(lang.code)"
-              class="flex gap-2">
-              <ng-icon [name]="lang.icon" />
+              class="flex gap-2"
+              [attr.lang]="lang.code">
+              <ng-icon
+                [name]="lang.icon"
+                aria-hidden="true" />
               <span>{{ lang.name }}</span>
             </button>
           }
         </div>
       </ng-template>
 
-      @if (_authService.isAuthenticated()) {
-        <img
-          [mgnpMenuTrigger]="loggedInUserDropdown"
-          [src]="'icons/avatar.svg'"
-          fetchpriority="high"
-          class="ml-5 size-10 rounded-full object-cover hover:cursor-pointer"
-          width="480"
-          height="480"
-          alt="#"
-          priority />
+      @if (_authService.user(); as user) {
+        <button
+          type="button"
+          class="flex cursor-pointer rounded-full"
+          [attr.aria-label]="'nav.user_menu' | translate"
+          [mgnpMenuTrigger]="loggedInUserDropdown">
+          <img
+            src="icons/avatar.svg"
+            class="size-10 rounded-full object-cover"
+            width="40"
+            height="40"
+            alt="" />
+        </button>
         <ng-template #loggedInUserDropdown>
           <div
             mgnpMenu
             class="z-100">
-            <span class="border-ui border-b px-4 py-2">
-              {{ _authService.user()!.email }}
+            <span class="border-b border-ui px-4 py-2">
+              {{ user.email }}
             </span>
             <button
               mgnpMenuItem
@@ -76,16 +96,28 @@
           </div>
         </ng-template>
 
-        <ng-icon
-          name="heroBars4"
-          class="ml-5 rounded-full hover:cursor-pointer md:hidden!"
-          (click)="navbarContent.toggle()" />
+        <button
+          type="button"
+          class="flex cursor-pointer items-center rounded-full md:hidden!"
+          aria-controls="app-navbar-content"
+          [attr.aria-expanded]="navbarContent.isOpen()"
+          [attr.aria-label]="'nav.toggle_menu' | translate"
+          (click)="navbarContent.toggle()">
+          <ng-icon
+            name="heroBars4"
+            aria-hidden="true" />
+        </button>
       } @else {
-        <ng-icon
-          [mgnpMenuTrigger]="notLoggedInUserDropdown"
-          name="heroUserCircle"
-          size="40px"
-          class="ml-5 rounded-full hover:cursor-pointer" />
+        <button
+          type="button"
+          class="flex cursor-pointer rounded-full"
+          [attr.aria-label]="'nav.user_menu' | translate"
+          [mgnpMenuTrigger]="notLoggedInUserDropdown">
+          <ng-icon
+            name="heroUserCircle"
+            size="40px"
+            aria-hidden="true" />
+        </button>
         <ng-template #notLoggedInUserDropdown>
           <div
             mgnpMenu

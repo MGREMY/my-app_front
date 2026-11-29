@@ -7,8 +7,10 @@
           [mgnpTooltipTrigger]="RefreshTooltip"
           [mgnpTooltipTriggerContainer]="refreshTooltipContainer"
           (click)="resourceRef().reload()">
-          <span class="sr-only">Reload data</span>
-          <ng-icon name="heroArrowPath" />
+          <span class="sr-only">{{ 'misc.refresh' | translate }}</span>
+          <ng-icon
+            name="heroArrowPath"
+            aria-hidden="true" />
         </button>
         <ng-template #RefreshTooltip>
           <div mgnpTooltip>
@@ -24,15 +26,18 @@
             <button
               mgnpButton
               (click)="addFilter()"
+              [attr.aria-label]="'table.add_filter' | translate"
               class="w-fit">
-              <ng-icon name="heroFunnel" />
+              <ng-icon
+                name="heroFunnel"
+                aria-hidden="true" />
             </button>
           }
           @if (!_areFilterSync()) {
             <button
               mgnpButton
               (click)="applyFilters()">
-              Apply filters
+              {{ 'table.apply_filters' | translate }}
             </button>
           }
         }
@@ -41,6 +46,7 @@
       <button
         mgnpButton
         [mgnpMenuTrigger]="pageSizeDropdown"
+        [attr.aria-label]="'table.page_size' | translate: { size: pageSize() }"
         class="data-open:*:[ng-icon]:rotate-180">
         {{ pageSize() }}
         <ng-icon
@@ -65,7 +71,7 @@
         <div class="ml-8 flex flex-col gap-2">
           <ng-container
             [ngTemplateOutlet]="filtersDisplay"
-            [ngTemplateOutletContext]="{ $implicit: _filters() }" />
+            [ngTemplateOutletContext]="{ $implicit: _filters(), parent: undefined }" />
         </div>
       </div>
     }
@@ -105,17 +111,22 @@
   </div>
 </div>
 
+<!-- A level of the filter tree: `parent` is undefined for the root level -->
 <ng-template
   #filtersDisplay
-  let-filters>
+  let-filters
+  let-parent="parent">
   <div class="flex flex-col gap-3">
     @for (filter of filters; track $index) {
       <div class="flex flex-col">
         <div class="flex gap-3">
           <button
             mgnpButton
-            (click)="removeFilter(filter)">
-            <ng-icon name="heroTrash" />
+            (click)="removeFilter(filter)"
+            [attr.aria-label]="'table.remove_filter' | translate">
+            <ng-icon
+              name="heroTrash"
+              aria-hidden="true" />
           </button>
 
           @if ($index > 0) {
@@ -124,7 +135,7 @@
               [(mgnpComboboxValue)]="filter.filterLogic"
               (mgnpComboboxValueChange)="_areFilterSync.set(false)">
               <button ngpComboboxButton>
-                {{ filterRequestLogic[filter.filterLogic] }}
+                {{ `enum.filter_request_logic.${filter.filterLogic}` | translate }}
               </button>
 
               <div
@@ -134,7 +145,7 @@
                   <div
                     mgnpComboboxOption
                     [mgnpComboboxOptionValue]="item.value">
-                    {{ item.key }}
+                    {{ `enum.filter_request_logic.${item.value}` | translate }}
                   </div>
                 }
               </div>
@@ -145,20 +156,28 @@
             [ngTemplateOutlet]="filterDisplay"
             [ngTemplateOutletContext]="{ $implicit: filter }" />
 
+          <!-- Nested filter (sub-condition of this one) -->
           <button
             mgnpButton
             (click)="addFilter(filter)"
+            [attr.aria-label]="'table.add_sub_filter' | translate"
             class="w-fit">
-            <ng-icon name="heroFunnel" />
+            <ng-icon
+              name="heroFunnel"
+              aria-hidden="true" />
           </button>
         </div>
 
         @if ($index === filters.length - 1) {
+          <!-- Sibling filter, at the same level -->
           <button
             mgnpButton
-            (click)="addFilter(filters)"
+            (click)="addFilter(parent)"
+            [attr.aria-label]="'table.add_filter' | translate"
             class="w-fit">
-            <ng-icon name="heroFunnel" />
+            <ng-icon
+              name="heroFunnel"
+              aria-hidden="true" />
           </button>
         }
       </div>
@@ -176,8 +195,7 @@
         mgnpCombobox
         [(mgnpComboboxValue)]="filter.propertyName"
         (mgnpComboboxValueChange)="_areFilterSync.set(false)">
-        <button
-          mgnpComboboxButton>
+        <button mgnpComboboxButton>
           {{ `object.${filterOption()?.objectTranslationKey}.${filter.propertyName}` | translate }}
         </button>
 
@@ -206,8 +224,7 @@
           mgnpCombobox
           [(mgnpComboboxValue)]="filter.filterOperator"
           (mgnpComboboxValueChange)="_areFilterSync.set(false)">
-          <button
-            mgnpComboboxButton>
+          <button mgnpComboboxButton>
             {{ `enum.filter_request_operator.${filter.filterOperator}` | translate }}
           </button>
 
@@ -235,7 +252,7 @@
               (ngModelChange)="_areFilterSync.set(false)"
               [placeholder]="'misc.value' | translate"
               [ngClass]="{
-                'border-danger border-2 data-focus:outline-none': input.control.invalid,
+                'border-2 border-danger data-focus:outline-none': input.control.invalid,
               }" />
           }
           @case ('guid') {
@@ -244,12 +261,12 @@
               type="text"
               mgnpInput
               required
-              pattern="^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+              pattern="^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
               [(ngModel)]="filter.value"
               (ngModelChange)="_areFilterSync.set(false)"
               placeholder="7adb4379-943a-4538-afb0-326a616c408a"
               [ngClass]="{
-                'border-danger border-2 data-focus:outline-none': input.control.invalid,
+                'border-2 border-danger data-focus:outline-none': input.control.invalid,
               }" />
           }
           @case ('number') {
@@ -262,7 +279,7 @@
               (ngModelChange)="_areFilterSync.set(false)"
               [placeholder]="'misc.value' | translate"
               [ngClass]="{
-                'border-danger border-2 data-focus:outline-none': input.control.invalid,
+                'border-2 border-danger data-focus:outline-none': input.control.invalid,
               }" />
           }
           @case ('date') {
@@ -275,7 +292,7 @@
               (ngModelChange)="_areFilterSync.set(false)"
               [placeholder]="'misc.value' | translate"
               [ngClass]="{
-                'border-danger border-2 data-focus:outline-none': input.control.invalid,
+                'border-2 border-danger data-focus:outline-none': input.control.invalid,
               }" />
           }
           @case ('boolean') {
@@ -283,8 +300,7 @@
               mgnpCombobox
               [(mgnpComboboxValue)]="filter.value"
               (mgnpComboboxValueChange)="_areFilterSync.set(false)">
-              <button
-                mgnpComboboxButton>
+              <button mgnpComboboxButton>
                 {{ `misc.boolean.${filter.value}` | translate }}
               </button>
 
@@ -310,6 +326,6 @@
 
     <ng-container
       [ngTemplateOutlet]="filtersDisplay"
-      [ngTemplateOutletContext]="{ $implicit: filter.filters }" />
+      [ngTemplateOutletContext]="{ $implicit: filter.filters, parent: filter }" />
   </div>
 </ng-template>

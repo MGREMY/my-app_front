@@ -1,6 +1,13 @@
 {
+  "app": {
+    "name": "my-app"
+  },
   "nav": {
-    "dashboard": "dashboard"
+    "dashboard": "dashboard",
+    "toggle_theme": "Toggle theme",
+    "change_language": "Change language",
+    "user_menu": "User menu",
+    "toggle_menu": "Open or close the menu"
   },
   "misc": {
     "actions": "actions",
@@ -18,19 +25,20 @@
     "open": "open",
     "deleted_items": "deleted items",
     "boolean": {
-      "true": "true",
+      "0": "false",
       "1": "true",
-      "false": "false",
-      "0": "false"
+      "true": "true",
+      "false": "false"
     },
-    "error_name": "name",
-    "error_message": "message",
     "error": {
       "error": "An error occurred",
       "forbidden": "You don't have the required permissions",
       "no_connection": "No connection",
       "service_unavailable": "Service temporarily unavailable",
-      "session_expired": "Your session has expired"
+      "session_expired": "Your session has expired",
+      "not_found": "Resource not found",
+      "invalid_response": "The server response is invalid",
+      "details": "Technical details"
     }
   },
   "tooltip": {
@@ -40,13 +48,24 @@
   },
   "pages": {
     "landing": {
-      "title": "my-app"
+      "title": "Welcome to my-app",
+      "description": "Sign in to access your dashboard.",
+      "get_started": "Get started"
     },
     "account_unavailable": {
       "title": "Account unavailable",
       "description": "You signed in, but your account cannot be used: it may have been deleted, or the service is temporarily unavailable. Try again later or contact an administrator.",
       "home": "Back to home",
       "login_again": "Sign in again"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "users": "Users"
+    },
+    "not_found": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has been moved.",
+      "home": "Back to home"
     }
   },
   "features": {
@@ -64,7 +83,8 @@
   "validation": {
     "user_delete": {
       "title": "delete user",
-      "description": "the user with id {{ id }} will be deleted"
+      "description": "the user with id {{ id }} will be deleted",
+      "success": "The user has been deleted"
     }
   },
   "object": {
@@ -129,5 +149,19 @@
       "min_length": "{{minLength}} characters minimum",
       "required": "Required"
     }
+  },
+  "table": {
+    "add_filter": "Add a filter",
+    "add_sub_filter": "Add a sub-filter",
+    "remove_filter": "Remove the filter",
+    "apply_filters": "Apply filters",
+    "page_size": "{{size}} items per page"
+  },
+  "pagination": {
+    "first": "First page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "last": "Last page",
+    "page": "Page {{page}}"
   }
 }

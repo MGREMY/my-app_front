@@ -95,6 +95,18 @@ function removeFilterRecursive<T>(
     }));
 }
 
+function addChildFilterRecursive<T>(
+  parentId: string,
+  newFilter: TableFilterRequest<T>,
+  filters: TableFilterRequest<T>[]
+): TableFilterRequest<T>[] {
+  return filters.map((x) =>
+    x.tableFilterRequestId === parentId
+      ? { ...x, filters: [...x.filters, newFilter] }
+      : { ...x, filters: addChildFilterRecursive(parentId, newFilter, x.filters) }
+  );
+}
+
 @Component({
   selector: 'app-table',
   imports: [
@@ -154,32 +166,30 @@ export class AppTable<T> {
   readonly filterOption = input<TableFilterOption<T> | undefined>();
   readonly footer = input<TemplateRef<MgnpTableFooter>>();
 
-  protected addFilter(filter?: TableFilterRequest<T>[] | undefined): void;
-  protected addFilter(filter?: TableFilterRequest<T> | undefined): void;
-  protected addFilter(filter?: TableFilterRequest<T> | TableFilterRequest<T>[] | undefined) {
+  /**
+   * Adds a filter at the root level, or as a sub-filter of `parent`.
+   *
+   * The tree is updated immutably; the inputs (ngModel / comboboxes) edit the draft filters in place, which is fine as
+   * they are only sent on "apply" (`applyFilters`).
+   */
+  protected addFilter(parent?: TableFilterRequest<T> | undefined): void {
+    const filterOption = this.filterOption();
     const newFilter: TableFilterRequest<T> = {
       tableFilterRequestId: uniqueId('tableFilterId'),
-      propertyName: this.filterOption()?.defaultFilterProperty || ('' as keyof T),
-      value: this.filterOption()?.defaultFilterValue || '',
+      propertyName: filterOption?.defaultFilterProperty ?? ('' as keyof T),
+      value: filterOption?.defaultFilterValue ?? '',
       filterLogic: FilterRequestLogic.And,
       filterOperator:
-        this.filterOption()?.possibleFilters.filter(
-          (x) => x.property === this.filterOption()?.defaultFilterProperty
-        )[0]?.operators[0] ?? FilterRequestOperator.Equal,
+        filterOption?.possibleFilters.find((x) => x.property === filterOption.defaultFilterProperty)
+          ?.operators[0] ?? FilterRequestOperator.Equal,
       filters: [],
     };
 
-    if (filter !== undefined) {
-      if (Array.isArray(filter)) {
-        filter.push(newFilter);
-      } else {
-        const currentFilters = filter.filters ?? [];
-
-        filter.filters = [...currentFilters, newFilter];
-      }
-    } else {
-      this._filters.update((x) => [...x, newFilter]);
-    }
+    this._filters.update((filters) =>
+      parent === undefined
+        ? [...filters, newFilter]
+        : addChildFilterRecursive(parent.tableFilterRequestId, newFilter, filters)
+    );
 
     this._areFilterSync.set(false);
   }

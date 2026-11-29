@@ -1,1 +1,11 @@
-<p>Not Found</p>
+<section class="flex flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+  <h1 class="text-3xl font-bold">{{ 'pages.not_found.title' | translate }}</h1>
+  <p class="max-w-xl text-secondary">{{ 'pages.not_found.description' | translate }}</p>
+
+  <a
+    mgnpButton
+    class="mt-4"
+    [routerLink]="['/']">
+    {{ 'pages.not_found.home' | translate }}
+  </a>
+</section>

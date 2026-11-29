@@ -5,7 +5,7 @@ export default [
   ...nx.configs['flat/typescript'],
   ...nx.configs['flat/javascript'],
   {
-    ignores: ['**/dist', '**/node_modules'],
+    ignores: ['**/dist', '**/node_modules', '**/.angular', '**/.nx', '**/tmp'],
   },
   {
     files: [
@@ -18,8 +18,8 @@ export default [
       '**/*.cjs',
       '**/*.mjs',
     ],
-    // Override or add rules here
     rules: {
+      // Layers, from the project tags: app -> shared -> core (finer, folder-level rules: dependency-cruiser.mjs)
       '@nx/enforce-module-boundaries': [
         'error',
         {
@@ -27,10 +27,9 @@ export default [
           allowCircularSelfDependency: true,
           allow: ['^.*/eslint(\\.base)?\\.config\\.[cm]?js$'],
           depConstraints: [
-            {
-              sourceTag: '*',
-              onlyDependOnLibsWithTags: ['*'],
-            },
+            { sourceTag: 'app', onlyDependOnLibsWithTags: ['shared', 'core'] },
+            { sourceTag: 'shared', onlyDependOnLibsWithTags: ['shared', 'core'] },
+            { sourceTag: 'core', onlyDependOnLibsWithTags: ['core'] },
           ],
         },
       ],

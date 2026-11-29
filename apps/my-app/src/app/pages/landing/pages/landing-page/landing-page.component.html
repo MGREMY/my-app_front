@@ -1,10 +1,10 @@
-<section class="flex flex-col items-center justify-center px-6">
+<section class="flex flex-col items-center justify-center gap-6 px-6 py-16 text-center">
   <h1 class="text-4xl font-bold">{{ 'pages.landing.title' | translate }}</h1>
+  <p class="max-w-xl text-secondary">{{ 'pages.landing.description' | translate }}</p>
 
-  <div class="mt-16">
-    <img
-      src="https://placehold.co/600x400"
-      alt="Illustration application"
-      class="mx-auto w-full max-w-4xl rounded-xl shadow-lg" />
-  </div>
+  <button
+    mgnpButton
+    (click)="_authService.login('/dashboard')">
+    {{ 'pages.landing.get_started' | translate }}
+  </button>
 </section>

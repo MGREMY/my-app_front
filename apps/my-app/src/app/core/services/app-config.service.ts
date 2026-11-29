@@ -1,62 +1,45 @@
+import { RUNTIME_CONFIG } from '@my-app/core/config/runtime-config';
+
 import { APP_ENVIRONMENT_SERVICE, IAppConfigService } from '@mgremy/core';
 
 import { inject, Injectable } from '@angular/core';
 
+/**
+ * Runtime values (`assets/config.json`) take precedence over the build-time `environment`.
+ *
+ * `appUrl`, `appBaseHref` and `auth*` are required by `IAppConfigService` but are not configurable at runtime:
+ * the base href is set at build time (`baseHref` in project.json) and authentication is handled by the BFF.
+ */
 @Injectable({ providedIn: 'root' })
 export class AppConfigService implements IAppConfigService {
   private readonly _environment = inject(APP_ENVIRONMENT_SERVICE);
-  private readonly _windowKey = 'runtime_config';
-
-  private isValidValue(value: string | undefined): boolean {
-    // If starts with ${, it's the placeholder used by the build system
-    return value !== undefined && value !== '' && !value.startsWith('${');
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private getValue(key: string): any {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (window as any)[this._windowKey][key];
-  }
-
-  get appUrl(): string {
-    const value = this.getValue('APP_URL');
-
-    return this.isValidValue(value) ? value : this._environment.appUrl;
-  }
-
-  get appBaseHref(): string {
-    const value = this.getValue('APP_BASE_HREF');
-
-    return this.isValidValue(value) ? value : this._environment.appBaseHref;
-  }
+  private readonly _runtimeConfig = inject(RUNTIME_CONFIG);
 
   get apiUrl(): string {
-    const value = this.getValue('API_URL');
-
-    return this.isValidValue(value) ? value : this._environment.apiUrl;
+    return this._runtimeConfig.API_URL ?? this._environment.apiUrl;
   }
 
   get defaultLanguage(): string {
-    const value = this.getValue('DEFAULT_LANGUAGE');
+    return this._runtimeConfig.DEFAULT_LANGUAGE ?? this._environment.defaultLanguage;
+  }
 
-    return this.isValidValue(value) ? value : this._environment.defaultLanguage;
+  get appUrl(): string {
+    return this._environment.appUrl;
+  }
+
+  get appBaseHref(): string {
+    return this._environment.appBaseHref;
   }
 
   get authUrl(): string {
-    const value = this.getValue('AUTH_URL');
-
-    return this.isValidValue(value) ? value : this._environment.authUrl;
+    return this._environment.authUrl;
   }
 
   get authRealm(): string {
-    const value = this.getValue('AUTH_REALM');
-
-    return this.isValidValue(value) ? value : this._environment.authRealm;
+    return this._environment.authRealm;
   }
 
   get authClientId(): string {
-    const value = this.getValue('AUTH_CLIENT_ID');
-
-    return this.isValidValue(value) ? value : this._environment.authClientId;
+    return this._environment.authClientId;
   }
 }

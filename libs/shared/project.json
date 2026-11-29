@@ -2,12 +2,17 @@
   "name": "shared",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/src",
-  "prefix": "lib",
+  "prefix": "shared",
   "projectType": "library",
   "tags": ["shared"],
   "targets": {
-    "lint": {
-      "executor": "@nx/eslint:lint"
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "buildTarget": "my-app:build:development",
+        "tsConfig": "libs/shared/tsconfig.spec.json",
+        "watch": false
+      }
     }
   }
 }
