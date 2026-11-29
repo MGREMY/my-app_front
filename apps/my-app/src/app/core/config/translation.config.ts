@@ -19,12 +19,14 @@ export function provideTranslationConfig(): (Provider | EnvironmentProviders)[] 
     provideTranslateService({
       loader: {
         provide: TranslateLoader,
+        // HttpBackend: translation files bypass the interceptors (no error toast before translations exist)
         useFactory: (handler: HttpBackend) =>
           new TranslateHttpLoader(new HttpClient(handler), 'i18n/', '.json'),
         deps: [HttpBackend],
       },
     }),
-    { provide: APP_TRANSLATION_SERVICE, useClass: NgxTranslationService },
-    provideAppInitializer(() => inject(APP_TRANSLATION_SERVICE).init()),
+    // useExisting: the token and the class share the same instance
+    { provide: APP_TRANSLATION_SERVICE, useExisting: NgxTranslationService },
+    provideAppInitializer(() => inject(NgxTranslationService).init()),
   ];
 }

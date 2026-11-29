@@ -12,64 +12,28 @@
   <ng-template #tableHeader>
     <tr mgnpTableHeader>
       <th
-        scope="col"
-        class="hover:bg-ui-hover cursor-pointer"
-        (click)="userResource.onSortChange('id')">
-        <span class="flex flex-row">
-          {{ 'object.minimal_user_response.id' | translate }}
-          @if (userResource.sortRequest()['id'] !== undefined) {
-            @if (userResource.sortRequest()['id'] === true) {
-              <ng-icon name="heroArrowSmallUp" />
-            } @else {
-              <ng-icon name="heroArrowSmallDown" />
-            }
-          }
-        </span>
+        appSortHeader
+        property="id"
+        [container]="userResource">
+        {{ 'object.minimal_user_response.id' | translate }}
       </th>
       <th
-        scope="col"
-        class="hover:bg-ui-hover cursor-pointer"
-        (click)="userResource.onSortChange('createdAtUtc')">
-        <span class="flex flex-row">
-          {{ 'object.minimal_user_response.createdAtUtc' | translate }}
-          @if (userResource.sortRequest()['createdAtUtc'] !== undefined) {
-            @if (userResource.sortRequest()['createdAtUtc'] === true) {
-              <ng-icon name="heroArrowSmallUp" />
-            } @else {
-              <ng-icon name="heroArrowSmallDown" />
-            }
-          }
-        </span>
+        appSortHeader
+        property="createdAtUtc"
+        [container]="userResource">
+        {{ 'object.minimal_user_response.createdAtUtc' | translate }}
       </th>
       <th
-        scope="col"
-        class="hover:bg-ui-hover cursor-pointer"
-        (click)="userResource.onSortChange('userName')">
-        <span class="flex flex-row">
-          {{ 'object.minimal_user_response.userName' | translate }}
-          @if (userResource.sortRequest()['userName'] !== undefined) {
-            @if (userResource.sortRequest()['userName'] === true) {
-              <ng-icon name="heroArrowSmallUp" />
-            } @else {
-              <ng-icon name="heroArrowSmallDown" />
-            }
-          }
-        </span>
+        appSortHeader
+        property="userName"
+        [container]="userResource">
+        {{ 'object.minimal_user_response.userName' | translate }}
       </th>
       <th
-        scope="col"
-        class="hover:bg-ui-hover cursor-pointer"
-        (click)="userResource.onSortChange('email')">
-        <span class="flex flex-row">
-          {{ 'object.minimal_user_response.email' | translate }}
-          @if (userResource.sortRequest()['email'] !== undefined) {
-            @if (userResource.sortRequest()['email'] === true) {
-              <ng-icon name="heroArrowSmallUp" />
-            } @else {
-              <ng-icon name="heroArrowSmallDown" />
-            }
-          }
-        </span>
+        appSortHeader
+        property="email"
+        [container]="userResource">
+        {{ 'object.minimal_user_response.email' | translate }}
       </th>
       <th scope="col">{{ 'misc.actions' | translate }}</th>
     </tr>
@@ -88,8 +52,10 @@
         <button
           mgnpButton
           [mgnpMenuTrigger]="userActionsDropdown">
-          <span class="sr-only">Actions menu toggle</span>
-          <ng-icon name="heroEllipsisVertical" />
+          <span class="sr-only">{{ 'misc.actions' | translate }}</span>
+          <ng-icon
+            name="heroEllipsisVertical"
+            aria-hidden="true" />
         </button>
         <ng-template #userActionsDropdown>
           <div mgnpMenu>
@@ -97,7 +63,9 @@
               mgnpMenuItem
               class="flex items-center gap-1"
               (click)="openUserDetail(record.id)">
-              <ng-icon name="heroEye" />
+              <ng-icon
+                name="heroEye"
+                aria-hidden="true" />
               {{ 'misc.show' | translate }}
             </button>
             <button
@@ -108,7 +76,9 @@
               [mgnpTooltipTrigger]="needAdminTooltip"
               [mgnpTooltipTriggerDisabled]="_service.canDelete()"
               class="flex items-center gap-1">
-              <ng-icon name="heroTrash" />
+              <ng-icon
+                name="heroTrash"
+                aria-hidden="true" />
               {{ 'misc.delete' | translate }}
             </button>
             <ng-template #needAdminTooltip>

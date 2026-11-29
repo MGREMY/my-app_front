@@ -1,9 +1,9 @@
 <div class="@container flex flex-col gap-3">
-  <h2 class="text-primary col-span-full text-lg">
+  <h2 class="col-span-full text-lg text-primary">
     {{ 'features.user.user_detail.user_info' | translate | titlecase }}
   </h2>
   <p class="col-span-full text-sm">
-    <span class="text-secondary font-semibold">
+    <span class="font-semibold text-secondary">
       {{ 'object.user_response.id' | translate | titlecase }} :
     </span>
     <span class="text-ui-disabled">{{ user().id }}</span>
@@ -11,20 +11,20 @@
   <div class="flex flex-row items-center gap-2">
     <img
       src="icons/avatar.svg"
-      fetchpriority="high"
       class="size-24 rounded-full object-cover"
-      alt="#"
-      priority />
+      width="96"
+      height="96"
+      alt="" />
 
     <div class="grid gap-3 @md:grid-cols-2 @lg:grid-cols-3">
       <p>
-        <span class="text-secondary font-semibold">
+        <span class="font-semibold text-secondary">
           {{ 'object.user_response.userName' | translate | titlecase }} :
         </span>
         {{ user().userName }}
       </p>
       <p>
-        <span class="text-secondary font-semibold">
+        <span class="font-semibold text-secondary">
           {{ 'object.user_response.createdAtUtc' | translate | titlecase }} :
         </span>
         {{ user().createdAtUtc | localizedDate: 'medium' }}
@@ -52,19 +52,19 @@
         <div mgnpAccordionContent>
           <div class="grid gap-3 p-2 @md:grid-cols-2 @lg:grid-cols-3">
             <p class="col-span-full text-sm">
-              <span class="text-secondary font-semibold">
+              <span class="font-semibold text-secondary">
                 {{ 'models.bff_user.sub' | translate | titlecase }} :
               </span>
               {{ user.sub }}
             </p>
             <p>
-              <span class="text-secondary font-semibold">
+              <span class="font-semibold text-secondary">
                 {{ 'models.bff_user.name' | translate | titlecase }} :
               </span>
               {{ user.name }}
             </p>
             <p>
-              <span class="text-secondary font-semibold">
+              <span class="font-semibold text-secondary">
                 {{ 'models.bff_user.email' | translate | titlecase }} :
               </span>
               {{ user.email }}

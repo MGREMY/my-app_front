@@ -40,37 +40,21 @@ export type AppValidationDialogResponse = 'ok' | 'cancel';
           <p mgnpDialogDescription>{{ _dialogRef.data.description | firstLetterUpper }}</p>
         }
         <div class="mt-4 flex items-center justify-end-safe gap-2">
-          @switch (_dialogRef.data.type) {
-            @case ('ok') {
-              <button
-                mgnpButton
-                variant="outline"
-                color="secondary"
-                (click)="close('ok')">
-                {{ 'dialog.ok' | translate | firstLetterUpper }}
-              </button>
-            }
-            @case ('ok_cancel') {
-              <button
-                mgnpButton
-                variant="outline"
-                color="secondary"
-                (click)="close('ok')">
-                {{ 'dialog.ok' | translate | firstLetterUpper }}
-              </button>
-              <button
-                mgnpButton
-                (click)="close('cancel')">
-                {{ 'dialog.cancel' | translate | firstLetterUpper }}
-              </button>
-            }
-            @case ('cancel') {
-              <button
-                mgnpButton
-                (click)="close('cancel')">
-                {{ 'dialog.cancel' | translate | firstLetterUpper }}
-              </button>
-            }
+          @if (_dialogRef.data.type === 'ok' || _dialogRef.data.type === 'ok_cancel') {
+            <button
+              mgnpButton
+              variant="outline"
+              color="secondary"
+              (click)="close('ok')">
+              {{ 'dialog.ok' | translate | firstLetterUpper }}
+            </button>
+          }
+          @if (_dialogRef.data.type === 'ok_cancel' || _dialogRef.data.type === 'cancel') {
+            <button
+              mgnpButton
+              (click)="close('cancel')">
+              {{ 'dialog.cancel' | translate | firstLetterUpper }}
+            </button>
           }
         </div>
       </div>

@@ -1,6 +1,13 @@
 {
+  "app": {
+    "name": "my-app"
+  },
   "nav": {
-    "dashboard": "tableau de bord"
+    "dashboard": "tableau de bord",
+    "toggle_theme": "Changer de thème",
+    "change_language": "Changer de langue",
+    "user_menu": "Menu utilisateur",
+    "toggle_menu": "Ouvrir ou fermer le menu"
   },
   "misc": {
     "actions": "actions",
@@ -13,24 +20,25 @@
     "login": "connexion",
     "register": "inscription",
     "logout": "déconnexion",
-    "profile": "profile",
+    "profile": "profil",
     "value": "valeur",
     "open": "ouvrir",
     "deleted_items": "items supprimés",
     "boolean": {
-      "true": "vrai",
+      "0": "faux",
       "1": "vrai",
-      "false": "faux",
-      "0": "faux"
+      "true": "vrai",
+      "false": "faux"
     },
-    "error_name": "nom",
-    "error_message": "message",
     "error": {
       "error": "Une erreur est survenue",
       "forbidden": "Vous n'avez pas les droits nécessaires",
       "no_connection": "Aucune connexion",
       "service_unavailable": "Service temporairement indisponible",
-      "session_expired": "Votre session a expiré"
+      "session_expired": "Votre session a expiré",
+      "not_found": "Ressource introuvable",
+      "invalid_response": "La réponse du serveur est invalide",
+      "details": "Détails techniques"
     }
   },
   "tooltip": {
@@ -40,13 +48,24 @@
   },
   "pages": {
     "landing": {
-      "title": "my-app"
+      "title": "Bienvenue sur my-app",
+      "description": "Connectez-vous pour accéder à votre tableau de bord.",
+      "get_started": "Commencer"
     },
     "account_unavailable": {
       "title": "Compte indisponible",
       "description": "La connexion a réussi, mais votre compte ne peut pas être utilisé : il a peut-être été supprimé, ou le service est momentanément indisponible. Réessayez plus tard ou contactez un administrateur.",
       "home": "Retour à l'accueil",
       "login_again": "Se reconnecter"
+    },
+    "dashboard": {
+      "title": "Tableau de bord",
+      "users": "Utilisateurs"
+    },
+    "not_found": {
+      "title": "Page introuvable",
+      "description": "La page que vous cherchez n'existe pas ou a été déplacée.",
+      "home": "Retour à l'accueil"
     }
   },
   "features": {
@@ -64,7 +83,8 @@
   "validation": {
     "user_delete": {
       "title": "supprimer l'utilisateur",
-      "description": "l'utilisateur avec l'identifiant {{ id }} sera supprimé"
+      "description": "l'utilisateur avec l'identifiant {{ id }} sera supprimé",
+      "success": "L'utilisateur a été supprimé"
     }
   },
   "object": {
@@ -94,11 +114,11 @@
       "6": "contient",
       "7": "ne contient pas",
       "8": "commence par",
-      "9": "fini par"
+      "9": "finit par"
     },
     "filter_request_logic": {
-      "0": "and",
-      "1": "or"
+      "0": "et",
+      "1": "ou"
     }
   },
   "models": {
@@ -129,5 +149,19 @@
       "min_length": "{{minLength}} caractères minimum",
       "required": "Obligatoire"
     }
+  },
+  "table": {
+    "add_filter": "Ajouter un filtre",
+    "add_sub_filter": "Ajouter un sous-filtre",
+    "remove_filter": "Supprimer le filtre",
+    "apply_filters": "Appliquer les filtres",
+    "page_size": "{{size}} éléments par page"
+  },
+  "pagination": {
+    "first": "Première page",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "last": "Dernière page",
+    "page": "Page {{page}}"
   }
 }

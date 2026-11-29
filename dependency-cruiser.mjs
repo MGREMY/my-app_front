@@ -1,32 +1,66 @@
+/** @type {import('dependency-cruiser').IConfiguration} */
 export default {
   forbidden: [
     {
       name: 'no-circular',
       severity: 'error',
       from: {},
-      to: {
-        circular: true,
-      },
+      to: { circular: true },
     },
     {
-      name: 'no-core-config-to-not-core',
-      from: { path: 'src/app/core/config' },
-      to: { pathNot: 'src/app/core', path: 'src/app/core/api' },
+      name: 'no-libs-to-apps',
+      comment: 'Libraries are app-agnostic: they never import from an application',
+      severity: 'error',
+      from: { path: '^libs/' },
+      to: { path: '^apps/' },
     },
     {
-      name: 'no-core-to-not-core',
-      from: { path: 'src/app/core' },
-      to: { pathNot: '[src/app/core|libs/core]' },
+      name: 'no-libs-core-to-libs-shared',
+      comment:
+        'libs/core (models, API services) is the lowest layer: it cannot depend on libs/shared',
+      severity: 'error',
+      from: { path: '^libs/core/' },
+      to: { path: '^libs/shared/' },
     },
     {
-      name: 'no-all-to-environment',
-      from: { pathNot: 'src/app/app.config.ts' },
-      to: { pathNot: 'libs/core', path: 'src/environment' },
+      name: 'no-app-core-to-app-ui',
+      comment:
+        'The app core (config, interceptors, services) does not depend on pages, features or app shared UI',
+      severity: 'error',
+      from: { path: '^apps/[^/]+/src/app/core/' },
+      to: { path: '^apps/[^/]+/src/app/(pages|features|shared)/' },
+    },
+    {
+      name: 'no-app-shared-to-pages-or-features',
+      comment: 'Shared components are generic: they cannot import pages or features',
+      severity: 'error',
+      from: { path: '^apps/[^/]+/src/app/shared/' },
+      to: { path: '^apps/[^/]+/src/app/(pages|features)/' },
+    },
+    {
+      name: 'no-features-to-pages',
+      comment:
+        'Features are presentational building blocks used by pages, never the other way round',
+      severity: 'error',
+      from: { path: '^apps/[^/]+/src/app/features/' },
+      to: { path: '^apps/[^/]+/src/app/pages/' },
+    },
+    {
+      name: 'only-app-config-to-environment',
+      comment:
+        'Read the configuration through APP_CONFIG_SERVICE, only app.config.ts provides the environment',
+      severity: 'error',
+      from: { pathNot: '^apps/[^/]+/src/app/app\\.config\\.ts$' },
+      to: { path: '^apps/[^/]+/src/environments/' },
     },
   ],
   options: {
-    tsConfig: {
-      fileName: 'tsconfig.base.json',
+    doNotFollow: { path: 'node_modules' },
+    tsPreCompilationDeps: true,
+    tsConfig: { fileName: 'tsconfig.base.json' },
+    enhancedResolveOptions: {
+      exportsFields: ['exports'],
+      conditionNames: ['import', 'require', 'node', 'default', 'types'],
     },
   },
 };

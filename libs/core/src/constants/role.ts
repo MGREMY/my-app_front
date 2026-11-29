@@ -1,1 +1,1 @@
-export const ROLES = { ADMIN: 'admin' };
+export const ROLES = { ADMIN: 'admin' } as const;

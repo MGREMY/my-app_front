@@ -2,15 +2,19 @@
   <li>
     <button
       mgnpPaginationFirst
-      aria-label="First Page">
-      <ng-icon name="heroChevronDoubleLeft" />
+      [attr.aria-label]="'pagination.first' | translate">
+      <ng-icon
+        name="heroChevronDoubleLeft"
+        aria-hidden="true" />
     </button>
   </li>
   <li>
     <button
       mgnpPaginationPrevious
-      aria-label="Previous Page">
-      <ng-icon name="heroChevronLeft" />
+      [attr.aria-label]="'pagination.previous' | translate">
+      <ng-icon
+        name="heroChevronLeft"
+        aria-hidden="true" />
     </button>
   </li>
   @for (page of pages(); track page) {
@@ -18,7 +22,7 @@
       <button
         mgnpPaginationButton
         [mgnpPaginationButtonPage]="page"
-        [attr.aria-label]="`Page ${page}`">
+        [attr.aria-label]="'pagination.page' | translate: { page }">
         {{ page }}
       </button>
     </li>
@@ -26,15 +30,19 @@
   <li>
     <button
       mgnpPaginationNext
-      aria-label="Next Page">
-      <ng-icon name="heroChevronRight" />
+      [attr.aria-label]="'pagination.next' | translate">
+      <ng-icon
+        name="heroChevronRight"
+        aria-hidden="true" />
     </button>
   </li>
   <li>
     <button
       mgnpPaginationLast
-      aria-label="Last Page">
-      <ng-icon name="heroChevronDoubleRight" />
+      [attr.aria-label]="'pagination.last' | translate">
+      <ng-icon
+        name="heroChevronDoubleRight"
+        aria-hidden="true" />
     </button>
   </li>
 </ul>

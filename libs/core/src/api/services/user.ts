@@ -1,10 +1,5 @@
 import { PaginationRequest, PaginationResponse, ZPaginationResponse } from '../models/pagination';
-import {
-  MinimalUserResponse,
-  UserResponse,
-  ZMinimalUserResponse,
-  ZUserResponse,
-} from '../models/user';
+import { UserResponse, ZUserResponse } from '../models/user';
 import { zParse } from '../zod';
 
 import { APP_CONFIG_SERVICE } from '@mgremy/core';
@@ -21,11 +16,11 @@ export class UserService {
   private readonly _prefix = `${inject(APP_CONFIG_SERVICE).apiUrl}/users`;
 
   getUsers(request: {
-    pagination: PaginationRequest<MinimalUserResponse>;
-  }): Observable<PaginationResponse<MinimalUserResponse>> {
+    pagination: PaginationRequest<UserResponse>;
+  }): Observable<PaginationResponse<UserResponse>> {
     return this._http
       .request('QUERY', `${this._prefix}`, { body: request.pagination })
-      .pipe(zParse(ZPaginationResponse(ZMinimalUserResponse)));
+      .pipe(zParse(ZPaginationResponse(ZUserResponse)));
   }
 
   getUserById(id: string): Observable<UserResponse> {

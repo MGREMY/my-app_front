@@ -2,13 +2,9 @@ import { AppConfigService } from '@my-app/core/services/app-config.service';
 
 import { APP_CONFIG_SERVICE } from '@mgremy/core';
 
-import { APP_BASE_HREF, LocationStrategy, PathLocationStrategy } from '@angular/common';
-import { inject, Provider } from '@angular/core';
+import { Provider } from '@angular/core';
 
 export function provideApplicationConfig(): Provider[] {
-  return [
-    { provide: APP_CONFIG_SERVICE, useClass: AppConfigService },
-    { provide: LocationStrategy, useClass: PathLocationStrategy },
-    { provide: APP_BASE_HREF, useFactory: () => inject(APP_CONFIG_SERVICE).appBaseHref },
-  ];
+  // The base href comes from <base href> in index.html, set at build time by `baseHref` (project.json)
+  return [{ provide: APP_CONFIG_SERVICE, useClass: AppConfigService }];
 }

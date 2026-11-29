@@ -9,8 +9,6 @@ import {
   MgnpAccordionTrigger,
 } from '@mgremy/ng-primitives/accordion';
 
-import { provideIcons } from '@ng-icons/core';
-import { heroCheckMini, heroMinusMini } from '@ng-icons/heroicons/mini';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { TitleCasePipe } from '@angular/common';
@@ -19,7 +17,6 @@ import {
   Component,
   inject,
   input,
-  model,
   ViewEncapsulation,
 } from '@angular/core';
 
@@ -35,18 +32,12 @@ import {
     TitleCasePipe,
   ],
   templateUrl: './user-detail.component.html',
-  providers: [
-    provideIcons({
-      heroCheckMini,
-      heroMinusMini,
-    }),
-  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
 export class UserDetailComponent {
   protected readonly _authService = inject(AuthService);
 
-  public readonly user = model.required<UserResponse>();
+  public readonly user = input.required<UserResponse>();
   public readonly isCurrentUser = input<boolean>(false);
 }

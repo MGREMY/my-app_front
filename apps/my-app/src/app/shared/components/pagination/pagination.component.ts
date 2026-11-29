@@ -15,6 +15,7 @@ import {
   heroChevronLeft,
   heroChevronRight,
 } from '@ng-icons/heroicons/outline';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 
@@ -27,8 +28,8 @@ import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
     MgnpPaginationNext,
     MgnpPaginationLast,
     NgIcon,
+    TranslatePipe,
   ],
-  standalone: true,
   templateUrl: './pagination.component.html',
   providers: [
     provideIcons({

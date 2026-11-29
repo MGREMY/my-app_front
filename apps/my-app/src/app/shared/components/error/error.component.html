@@ -1,14 +1,10 @@
-<div class="flex flex-col gap-2">
-  <div class="flex flex-col gap-2">
-    <div>
-      <span class="font-semibold">{{ 'misc.error_name' | translate | firstLetterUpper }}</span>
-    </div>
-    <span>{{ error().name }}</span>
-  </div>
-  <div class="flex flex-col gap-2">
-    <div>
-      <span class="font-semibold">{{ 'misc.error_message' | translate | firstLetterUpper }}</span>
-    </div>
-    <span>{{ error().message }}</span>
-  </div>
+<div
+  class="flex flex-col gap-2"
+  role="alert">
+  <p class="font-semibold text-danger">{{ messageKey() | translate }}</p>
+
+  <details class="text-sm text-ui-disabled">
+    <summary class="cursor-pointer">{{ 'misc.error.details' | translate }}</summary>
+    <p>{{ error().name }} : {{ error().message }}</p>
+  </details>
 </div>

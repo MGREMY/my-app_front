@@ -1,10 +1,10 @@
-// This interceptor handles HTTP errors
+// This interceptor handles HTTP errors: it shows a single toast per error and handles session / CSRF expiry
 
 import { ZProblemResponse } from '@/core/api/models/error';
-import { AuthService } from '@/core/api/services/auth';
+import { AuthService, BFF_USER_URL } from '@/core/api/services/auth';
+import { showAppToast } from '@/shared/components/toast.component';
 
-import { MgnpToast } from '@mgremy/ng-primitives/toast';
-import { injectToastContext, NgpToastManager } from 'ng-primitives/toast';
+import { NgpToastManager } from 'ng-primitives/toast';
 
 import { TranslateService } from '@ngx-translate/core';
 
@@ -15,24 +15,23 @@ import {
   HttpHandlerFn,
   HttpRequest,
 } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { inject } from '@angular/core';
 import { catchError, Observable, switchMap, throwError } from 'rxjs';
 
-// Custom error for no network connection
-class HttpNoNetworkConnectionError extends Error {
+/** Error emitted instead of the `HttpErrorResponse` when the server could not be reached */
+export class HttpNoNetworkConnectionError extends Error {
   constructor() {
     super('No network connection');
+    this.name = 'HttpNoNetworkConnectionError';
   }
 }
 
 const CSRF_RETRIED = new HttpContextToken<boolean>(() => false);
 
-// Main interceptor function
 export function badResponseInterceptor(
   req: HttpRequest<unknown>,
   next: HttpHandlerFn
 ): Observable<HttpEvent<unknown>> {
-  // Pass the request to the next handler and catch errors
   const ngpToastManager = inject(NgpToastManager);
   const translateService = inject(TranslateService);
   const authService = inject(AuthService);
@@ -43,129 +42,77 @@ export function badResponseInterceptor(
     return translated === key ? translateService.instant('misc.error.error') : translated;
   };
 
-  return next(req).pipe(
-    catchError((error) => {
-      // If there is no network connection, throw a custom error
-      if (error instanceof HttpErrorResponse) {
-        if (error.status === 0 || error.error instanceof ProgressEvent) {
-          ngpToastManager.show(ErrorToastComponent, {
-            context: {
-              title: translate('misc.error.no_connection'),
-              description: req.url,
-            } satisfies ErrorToastContext,
-          });
+  const toast = (title: string, extra?: { description?: string }): void =>
+    showAppToast(ngpToastManager, { title, ...extra });
 
-          throw new HttpNoNetworkConnectionError();
-        }
+  // The retried request (CSRF) goes through the same error handling
+  const send = (request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> =>
+    next(request).pipe(catchError((error: unknown) => handleError(request, error)));
 
-        if (error.status === 401) {
-          if (req.url !== '/bff/user') {
-            ngpToastManager.show(ErrorToastComponent, {
-              context: {
-                title: translate('misc.error.session_expired'),
-              } satisfies ErrorToastContext,
-            });
+  const handleError = (
+    req: HttpRequest<unknown>,
+    error: unknown
+  ): Observable<never> | Observable<HttpEvent<unknown>> => {
+    if (!(error instanceof HttpErrorResponse)) {
+      return throwError(() => error);
+    }
 
-            authService.clear();
-            authService.login();
-          }
+    // Server unreachable
+    if (error.status === 0 || error.error instanceof ProgressEvent) {
+      toast(translate('misc.error.no_connection'), { description: req.url });
 
-          return throwError(() => error);
-        }
+      return throwError(() => new HttpNoNetworkConnectionError());
+    }
 
-        if (error.status === 403) {
-          if (
-            !req.context.get(CSRF_RETRIED) &&
-            ZProblemResponse.safeParse(error.error).data?.code === 'csrf_token_invalid'
-          ) {
-            return authService.init().pipe(
-              switchMap(() =>
-                next(
-                  req.clone({
-                    context: req.context.set(CSRF_RETRIED, true),
-                  })
-                )
-              )
-            );
-          }
+    // Session expired: back to the login page (the BFF user endpoint answers 401 when there is no session at all)
+    if (error.status === 401) {
+      if (req.url !== BFF_USER_URL) {
+        toast(translate('misc.error.session_expired'));
 
-          ngpToastManager.show(ErrorToastComponent, {
-            context: {
-              title: translate('misc.error.forbidden'),
-            } satisfies ErrorToastContext,
-          });
-
-          return throwError(() => error);
-        }
-
-        if (error.status === 502) {
-          ngpToastManager.show(ErrorToastComponent, {
-            context: {
-              title: translate('misc.error.service_unavailable'),
-            } satisfies ErrorToastContext,
-          });
-
-          console.warn('Service unavailable');
-
-          return throwError(() => error);
-        } else if (error.status >= 500) {
-          ngpToastManager.show(ErrorToastComponent, {
-            context: { title: translate('misc.error.error') } satisfies ErrorToastContext,
-          });
-        }
-
-        const problem = ZProblemResponse.safeParse(error.error);
-
-        if (problem.success && problem.data.code) {
-          ngpToastManager.show(ErrorToastComponent, {
-            context: {
-              title: translate(`errors.${problem.data.code}`, problem.data.params),
-              errors: problem.data.errors?.map((e) => ({
-                field: e.pointer.split('/').at(-1) ?? e.pointer,
-                message: translate(`errors.validation.${e.code}`, e.params),
-              })),
-            } satisfies ErrorToastContext,
-          });
-        }
+        authService.clear();
+        authService.login();
       }
 
       return throwError(() => error);
-    })
-  );
-}
+    }
 
-type ErrorToastContext = {
-  title: string;
-  description?: string | undefined;
-  errors?: { field: string; message: string }[] | undefined;
-};
+    const problem = ZProblemResponse.safeParse(error.error);
 
-@Component({
-  imports: [],
-  template: `
-    <div class="flex flex-col gap-1">
-      <p class="text-danger text-lg font-semibold transition-colors">{{ context.title }}</p>
-      @if (context.description) {
-        <p class="text-danger transition-colors">{{ context.description }}</p>
+    if (error.status === 403) {
+      // The anti-forgery token changes with the session: reload it through the BFF and retry once
+      if (!req.context.get(CSRF_RETRIED) && problem.data?.code === 'csrf_token_invalid') {
+        return authService
+          .init()
+          .pipe(switchMap(() => send(req.clone({ context: req.context.set(CSRF_RETRIED, true) }))));
       }
-      @if (context.errors?.length) {
-        <ul>
-          @for (error of context.errors; track $index) {
-            <li class="text-danger ml-2">
-              <span class="font-semibold">{{ error.field }}</span> : {{ error.message }}
-            </li>
-          }
-        </ul>
-      }
-    </div>
-  `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    mgnpToast: '',
-    'data-mgnp-component': 'mgnp-toast',
-  },
-  hostDirectives: [MgnpToast],
-})
-class ErrorToastComponent {
-  protected readonly context = injectToastContext<ErrorToastContext>();
+
+      toast(translate('misc.error.forbidden'));
+
+      return throwError(() => error);
+    }
+
+    // Raised by the Gateway when the API is down
+    if (error.status === 502) {
+      toast(translate('misc.error.service_unavailable'));
+
+      return throwError(() => error);
+    }
+
+    // A single toast per error: the API's ProblemDetails when it carries a code, a generic one otherwise
+    if (problem.success && problem.data.code) {
+      showAppToast(ngpToastManager, {
+        title: translate(`errors.${problem.data.code}`, problem.data.params),
+        errors: problem.data.errors?.map((e) => ({
+          field: e.pointer.split('/').at(-1) ?? e.pointer,
+          message: translate(`errors.validation.${e.code}`, e.params),
+        })),
+      });
+    } else if (error.status >= 500) {
+      toast(translate('misc.error.error'));
+    }
+
+    return throwError(() => error);
+  };
+
+  return send(req);
 }

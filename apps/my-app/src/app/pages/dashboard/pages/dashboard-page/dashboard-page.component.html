@@ -1,7 +1,10 @@
-<p>DashboardComponent works!</p>
+<section class="flex flex-col gap-4">
+  <h1 class="text-2xl font-bold">{{ 'pages.dashboard.title' | translate }}</h1>
 
-<a
-  mgnpButton
-  [routerLink]="['/', 'dashboard', 'users']">
-  Users
-</a>
+  <a
+    mgnpButton
+    class="w-fit"
+    [routerLink]="['/', 'dashboard', 'users']">
+    {{ 'pages.dashboard.users' | translate }}
+  </a>
+</section>
