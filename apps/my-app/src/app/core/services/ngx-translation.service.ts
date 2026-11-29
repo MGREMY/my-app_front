@@ -6,7 +6,7 @@ import { TranslateService } from '@ngx-translate/core';
 
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable, signal } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { map, Observable, tap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -24,6 +24,9 @@ export class NgxTranslationService implements ITranslationService {
   private readonly _currentLanguage = signal(this.resolveInitialLanguage());
   public readonly currentLanguage = this._currentLanguage.asReadonly();
 
+  /** Last language asked for: a request completing after a newer selection must not overwrite it */
+  private _requestedLanguage?: string;
+
   /** Loads the current language; returned to the app initializer so that the first render is translated */
   public init(): Observable<void> {
     return this.use(this._currentLanguage());
@@ -35,8 +38,9 @@ export class NgxTranslationService implements ITranslationService {
       return;
     }
 
-    this._currentLanguage.set(code);
-    this.use(code).subscribe();
+    this.use(code).subscribe({
+      error: (error: unknown) => console.error(`Could not load the "${code}" translations`, error),
+    });
   }
 
   public instant(key: string, params?: Record<string, string>): string;
@@ -45,11 +49,20 @@ export class NgxTranslationService implements ITranslationService {
     return this._translationService.instant(key, params);
   }
 
+  /** The language is only committed (signal, storage, <html lang>) once its translations are loaded */
   private use(code: string): Observable<void> {
-    this._storageService.setItem(this._storageKeys.lang, code);
-    this._document.documentElement.lang = code;
+    this._requestedLanguage = code;
 
-    return this._translationService.use(code).pipe(map(() => void 0));
+    return this._translationService.use(code).pipe(
+      tap(() => {
+        if (this._requestedLanguage !== code) return;
+
+        this._currentLanguage.set(code);
+        this._storageService.setItem(this._storageKeys.lang, code);
+        this._document.documentElement.lang = code;
+      }),
+      map(() => void 0)
+    );
   }
 
   /** Stored language, then the configured default, then the first available language */
